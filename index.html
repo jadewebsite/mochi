@@ -384,30 +384,51 @@
   }
 
   /* Walking waddle */
+  /* Walk style is picked in JS via --walk-anim / --walk-dur */
   .mochi-walking #mochi-character {
-    animation: mochiWaddle .45s ease-in-out infinite alternate;
+    animation: var(--walk-anim, mochiWaddle) var(--walk-dur, .45s) ease-in-out infinite alternate;
   }
   @keyframes mochiWaddle {
     0%   { transform: translateY(0) rotate(-1deg); }
     100% { transform: translateY(-3.5px) rotate(1.5deg); }
   }
+  /* Bouncy hop */
+  @keyframes walkHop {
+    0%   { transform: translateY(0) scale(1.07, .93); }
+    100% { transform: translateY(-11px) scale(.95, 1.06) rotate(2deg); }
+  }
+  /* Low, crouching tiptoe */
+  @keyframes walkSneak {
+    0%   { transform: translateY(4px) scale(1.06, .86) rotate(3deg); }
+    100% { transform: translateY(5px) scale(1.08, .84) rotate(-1deg); }
+  }
+  /* Fast trot */
+  @keyframes walkTrot {
+    0%   { transform: translateY(0) rotate(-4deg); }
+    100% { transform: translateY(-6px) rotate(4deg); }
+  }
+  /* Happy side-to-side sway */
+  @keyframes walkSway {
+    0%   { transform: translateY(0) rotate(-7deg); }
+    100% { transform: translateY(-2px) rotate(7deg); }
+  }
 
   /* Leg swing walk cycles */
   .mochi-walking .leg-f-near {
     transform-origin: 60px 60px;
-    animation: legSwing .45s ease-in-out infinite alternate;
+    animation: legSwing var(--walk-dur, .45s) ease-in-out infinite alternate;
   }
   .mochi-walking .leg-b-near {
     transform-origin: 32px 60px;
-    animation: legSwing .45s ease-in-out infinite alternate-reverse;
+    animation: legSwing var(--walk-dur, .45s) ease-in-out infinite alternate-reverse;
   }
   .mochi-walking .leg-f-far {
     transform-origin: 66px 58px;
-    animation: legSwing .45s ease-in-out infinite alternate-reverse;
+    animation: legSwing var(--walk-dur, .45s) ease-in-out infinite alternate-reverse;
   }
   .mochi-walking .leg-b-far {
     transform-origin: 26px 58px;
-    animation: legSwing .45s ease-in-out infinite alternate;
+    animation: legSwing var(--walk-dur, .45s) ease-in-out infinite alternate;
   }
   @keyframes legSwing {
     from { transform: rotate(-14deg); }
@@ -548,9 +569,94 @@
   .nav:hover { transform: scale(1.1); }
   #prev { left: 14px; } #next { right: 14px; } #close { top: 14px; right: 14px; }
 
+  /* ---- Buddies: Caliiyah & Miimo follow Mochi around ---- */
+  .buddy {
+    position: fixed;
+    bottom: 12px;
+    left: 0;
+    z-index: 5;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+    will-change: transform;
+  }
+  .buddy-flipper {
+    display: inline-block;
+    transition: transform .18s ease;
+  }
+  .buddy-character {
+    display: inline-block;
+    cursor: pointer;
+    pointer-events: auto;
+    filter: drop-shadow(0 6px 12px rgba(107, 62, 31, .18));
+    transform-origin: center bottom;
+  }
+  .buddy-walking .buddy-character {
+    animation: var(--walk-anim, mochiWaddle) var(--walk-dur, .45s) ease-in-out infinite alternate;
+  }
+  .buddy-hopping .buddy-character {
+    animation: mochiHop .55s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+  }
+  .buddy-eating .buddy-character {
+    animation: mochiEat .32s ease-in-out infinite alternate;
+  }
+
+  /* ---- Play animations (picked in JS via --play-anim / --play-dur) ---- */
+  .mochi-playing #mochi-character,
+  .buddy-playing .buddy-character {
+    animation: var(--play-anim, playBounce) var(--play-dur, .6s) ease-in-out infinite;
+  }
+  @keyframes playBounce {
+    0%, 100% { transform: translateY(0) scale(1.1, .9); }
+    50%      { transform: translateY(-26px) scale(.92, 1.1); }
+  }
+  @keyframes playSpin {
+    0%   { transform: translateY(0) rotate(0deg); }
+    50%  { transform: translateY(-18px) rotate(180deg); }
+    100% { transform: translateY(0) rotate(360deg); }
+  }
+  @keyframes playRoll {
+    0%, 100% { transform: translateX(-10px) rotate(-80deg); }
+    50%      { transform: translateX(10px) rotate(80deg); }
+  }
+  @keyframes playWiggle {
+    0%, 100% { transform: rotate(-12deg) scale(1.05, .95); }
+    50%      { transform: rotate(12deg) scale(.95, 1.05); }
+  }
+  @keyframes playPounce {
+    0%, 60%, 100% { transform: translateY(0) scale(1.12, .88); }
+    80%           { transform: translateY(-30px) translateX(12px) scale(.9, 1.15) rotate(8deg); }
+  }
+
+  /* ---- Overfed: grow big, then sleep ---- */
+  #mochi-character svg,
+  .buddy-character svg {
+    transform-origin: center bottom;
+    transition: transform .8s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .mochi-stuffed #mochi-character svg,
+  .buddy-stuffed .buddy-character svg {
+    transform: scale(1.55, 1.45);
+  }
+  .mochi-stuffed .mochi-bubble,
+  .buddy-stuffed .mochi-bubble {
+    bottom: 112px;
+  }
+  .mochi-sleeping #mochi-character,
+  .buddy-sleeping .buddy-character {
+    animation: sleepBreath 3s ease-in-out infinite;
+  }
+  @keyframes sleepBreath {
+    0%, 100% { transform: translateY(2px) rotate(-5deg) scale(1, .97); }
+    50%      { transform: translateY(0) rotate(-5deg) scale(1.03, 1.03); }
+  }
+
   @media (prefers-reduced-motion: reduce) {
+    .mochi-sleeping #mochi-character, .buddy-sleeping .buddy-character { animation: none !important; }
     .card { animation: none; opacity: 1; transition: none; }
-    .mochi-walking #mochi-character, .leg-f-near, .leg-b-near, .leg-f-far, .leg-b-far { animation: none !important; }
+    .mochi-walking #mochi-character, .leg-f-near, .leg-b-near, .leg-f-far, .leg-b-far,
+    .buddy-walking .buddy-character,
+    .mochi-playing #mochi-character, .buddy-playing .buddy-character { animation: none !important; }
   }
 </style>
 </head>
@@ -568,8 +674,8 @@
       <svg class="fb-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
       <span>Follow on Facebook</span>
     </a>
-    <button type="button" id="btn-feed" class="pill-btn feed-btn" title="Feed Mochi a delicious treat!">
-      <span>🍊</span> <span>Feed Mochi</span>
+    <button type="button" id="btn-feed" class="pill-btn feed-btn" title="Feed Mochi, Caliiyah and Miimo a treat!">
+      <span>🍊</span> <span>Feed Everyone</span>
     </button>
     <button type="button" id="btn-theme" class="pill-btn theme-toggle" title="Toggle Day/Night Mode">
       <span id="theme-icon">🌙</span> <span id="theme-text">Night</span>
@@ -674,6 +780,79 @@
         <ellipse cx="61.5" cy="74" rx="5.5" ry="3" fill="#8f4e24" />
       </g>
     </svg>
+    </div>
+  </div>
+</div>
+
+<!-- Buddies: Caliiyah (teddy bear in pink hoodie) -->
+<div class="buddy" id="buddy-caliiyah" data-offset="80" aria-label="Caliiyah the teddy bear" role="button" tabindex="0">
+  <div class="mochi-bubble buddy-bubble"></div>
+  <div class="buddy-flipper">
+    <div class="buddy-character" title="Click or tap to say hi to Caliiyah ♡">
+      <svg viewBox="0 0 100 85" width="80" height="68" aria-hidden="true">
+        <ellipse cx="48" cy="78" rx="28" ry="5.5" fill="rgba(107,62,31,0.2)" />
+        <!-- Legs -->
+        <rect x="27" y="60" width="13" height="15" rx="6" fill="#d6a461" />
+        <ellipse cx="33.5" cy="74" rx="7" ry="3.5" fill="#c58f4a" />
+        <rect x="52" y="60" width="13" height="15" rx="6" fill="#d6a461" />
+        <ellipse cx="58.5" cy="74" rx="7" ry="3.5" fill="#c58f4a" />
+        <!-- Pink hoodie body -->
+        <ellipse cx="44" cy="52" rx="25" ry="22" fill="#f4a9c4" />
+        <ellipse cx="58" cy="46" rx="14" ry="6" fill="#e68fb0" />
+        <circle cx="42" cy="55" r="6.5" fill="#d6a461" />
+        <circle cx="40.5" cy="54" r="1.1" fill="#4a240c" /><circle cx="44.5" cy="54" r="1.1" fill="#4a240c" />
+        <path d="M40 57.5 Q42.5 59.5 45 57.5" fill="none" stroke="#4a240c" stroke-width="1" stroke-linecap="round" />
+        <!-- Drawstrings -->
+        <path d="M60 50 L60 60 M65 50 L65 59" stroke="#fff6e6" stroke-width="1.8" stroke-linecap="round" />
+        <!-- Arm -->
+        <ellipse cx="50" cy="56" rx="7" ry="12" transform="rotate(-18 50 56)" fill="#f4a9c4" />
+        <circle cx="46" cy="66" r="5" fill="#d6a461" />
+        <!-- Head -->
+        <circle cx="54" cy="21" r="6.5" fill="#d6a461" /><circle cx="54" cy="21" r="3.2" fill="#f1d3a0" />
+        <circle cx="76" cy="21" r="6.5" fill="#d6a461" /><circle cx="76" cy="21" r="3.2" fill="#f1d3a0" />
+        <circle cx="66" cy="33" r="17" fill="#d6a461" />
+        <ellipse cx="76" cy="38" rx="8.5" ry="6.5" fill="#f1d3a0" />
+        <ellipse cx="82" cy="35.5" rx="2.8" ry="2.1" fill="#5a3118" />
+        <circle cx="70" cy="29" r="2" fill="#2a1608" /><circle cx="80" cy="29" r="1.8" fill="#2a1608" />
+        <path d="M76 42 Q79 44.5 82 42" fill="none" stroke="#5a3118" stroke-width="1.3" stroke-linecap="round" />
+      </svg>
+    </div>
+  </div>
+</div>
+
+<!-- Buddies: Miimo (grumpy grey cat) -->
+<div class="buddy" id="buddy-miimo" data-offset="160" aria-label="Miimo the grumpy cat" role="button" tabindex="0">
+  <div class="mochi-bubble buddy-bubble"></div>
+  <div class="buddy-flipper">
+    <div class="buddy-character" title="Click or tap to say hi to Miimo ♡">
+      <svg viewBox="0 0 100 85" width="80" height="68" aria-hidden="true">
+        <ellipse cx="48" cy="78" rx="28" ry="5.5" fill="rgba(107,62,31,0.2)" />
+        <!-- Tail -->
+        <path d="M20 56 Q2 50 8 32" fill="none" stroke="#6f6f79" stroke-width="7" stroke-linecap="round" />
+        <!-- Legs -->
+        <rect x="26" y="60" width="12" height="15" rx="6" fill="#6f6f79" />
+        <ellipse cx="32" cy="74" rx="6.5" ry="3.2" fill="#f7f4ef" />
+        <rect x="54" y="60" width="12" height="15" rx="6" fill="#6f6f79" />
+        <ellipse cx="60" cy="74" rx="6.5" ry="3.2" fill="#f7f4ef" />
+        <!-- Body -->
+        <ellipse cx="43" cy="51" rx="26" ry="21" fill="#7d7d87" />
+        <ellipse cx="47" cy="56" rx="15" ry="14" fill="#f7f4ef" />
+        <!-- Ears -->
+        <path d="M51 28 L53 9 L66 21 Z" fill="#7d7d87" /><path d="M54 24 L55 14 L61 21 Z" fill="#f4b6c0" />
+        <path d="M70 21 L83 9 L86 29 Z" fill="#7d7d87" /><path d="M74 22 L82 14 L83 25 Z" fill="#f4b6c0" />
+        <!-- Head -->
+        <ellipse cx="68" cy="36" rx="20" ry="16" fill="#7d7d87" />
+        <ellipse cx="72" cy="42" rx="14" ry="10" fill="#f7f4ef" />
+        <!-- Grumpy eyes -->
+        <ellipse cx="62" cy="35" rx="5.2" ry="3.4" fill="#fff" stroke="#2a2a30" stroke-width="1" />
+        <circle cx="63.5" cy="35.5" r="1.6" fill="#2a2a30" />
+        <ellipse cx="78" cy="35" rx="5.2" ry="3.4" fill="#fff" stroke="#2a2a30" stroke-width="1" />
+        <circle cx="79.5" cy="35.5" r="1.6" fill="#2a2a30" />
+        <path d="M56 29 L67 33.5 M84 29 L73 33.5" stroke="#2a2a30" stroke-width="2.2" stroke-linecap="round" />
+        <!-- Nose & frown -->
+        <ellipse cx="72" cy="41.5" rx="3" ry="2" fill="#f19aa8" />
+        <path d="M67 48 Q72 44.5 77 48" fill="none" stroke="#4a4a52" stroke-width="1.3" stroke-linecap="round" />
+      </svg>
     </div>
   </div>
 </div>
@@ -1122,6 +1301,9 @@ let mochiSpeed = 0.85;
 let isMochiPaused = false;
 let isHopping = false;
 let isEating = false;
+let isPlaying = false;
+let isSleeping = false;
+let mochiFullness = 0;
 let targetX = null;
 let activeFood = null;
 let lastFootprintTime = 0;
@@ -1186,7 +1368,8 @@ function showBubble(text, duration = 2600) {
 }
 
 function petMochi() {
-  if (isHopping || isEating) return;
+  if (isHopping || isEating || isSleeping) return;
+  stopMochiPlay();
   isHopping = true;
   mochiContainer.classList.add("mochi-hopping");
   mochiContainer.classList.remove("mochi-walking");
@@ -1212,7 +1395,8 @@ function petMochi() {
 
 // Feed Mochi function
 function feedMochi(targetPosX) {
-  if (isEating) return;
+  if (isEating || isSleeping) return;
+  stopMochiPlay();
 
   // Clear previous food if any
   if (activeFood && activeFood.el) {
@@ -1232,6 +1416,7 @@ function feedMochi(targetPosX) {
   document.body.appendChild(foodEl);
 
   activeFood = { el: foodEl, x: foodX, treat: treat };
+
   targetX = foodX - (foodX > mochiX ? 40 : 10);
   mochiDirection = targetX > mochiX ? 1 : -1;
   isMochiPaused = false;
@@ -1272,7 +1457,9 @@ function handleEatFood() {
   setTimeout(() => {
     mochiContainer.classList.remove("mochi-eating");
     isEating = false;
-    petMochi();
+    mochiFullness++;
+    if (mochiFullness >= FULL_LIMIT) sleepMochi();
+    else petMochi();
   }, 1300);
 }
 
@@ -1280,6 +1467,7 @@ const btnFeed = $("btn-feed");
 if (btnFeed) {
   btnFeed.addEventListener("click", () => {
     feedMochi();
+    buddies.forEach(feedBuddy);
   });
 }
 
@@ -1301,7 +1489,7 @@ mochiCharacter.addEventListener("mouseenter", () => {
   }
 });
 mochiCharacter.addEventListener("mouseleave", () => {
-  if (!targetX && !isEating) {
+  if (!targetX && !isEating && !isSleeping) {
     isMochiPaused = false;
     mochiContainer.classList.add("mochi-walking");
   }
@@ -1309,7 +1497,7 @@ mochiCharacter.addEventListener("mouseleave", () => {
 
 // Background click interaction: spawn paw ripple and call Mochi over
 document.addEventListener("click", (e) => {
-  if (e.target.closest(".card, .nav, header, footer, #lightbox, #mochi-container, .food-item")) return;
+  if (e.target.closest(".card, .nav, header, footer, #lightbox, #mochi-container, .buddy, .food-item")) return;
 
   const clickX = e.clientX;
   const clickY = e.clientY;
@@ -1324,7 +1512,8 @@ document.addEventListener("click", (e) => {
   setTimeout(() => rip.remove(), 1100);
 
   // Guide Mochi to this X position (unless Mochi is rushing to food)
-  if (!activeFood) {
+  if (!activeFood && !isSleeping) {
+    stopMochiPlay();
     targetX = Math.max(10, Math.min(window.innerWidth - 90, clickX - 40));
     mochiDirection = targetX > mochiX ? 1 : -1;
     isMochiPaused = false;
@@ -1333,9 +1522,312 @@ document.addEventListener("click", (e) => {
   }
 });
 
+// ---- Walking styles (Mochi and buddies each switch style every few seconds) ----
+const walkStyles = [
+  { name: "waddle", anim: "mochiWaddle", dur: ".45s", speed: 1 },
+  { name: "hop",    anim: "walkHop",     dur: ".5s",  speed: 1.1 },
+  { name: "sneak",  anim: "walkSneak",   dur: ".8s",  speed: 0.55 },
+  { name: "trot",   anim: "walkTrot",    dur: ".25s", speed: 1.9 },
+  { name: "sway",   anim: "walkSway",    dur: ".7s",  speed: 0.85 }
+];
+const BASE_SPEED = 0.85;
+
+function pickWalkStyle(el, previous) {
+  let s;
+  do { s = walkStyles[Math.floor(Math.random() * walkStyles.length)]; } while (s === previous);
+  el.style.setProperty("--walk-anim", s.anim);
+  el.style.setProperty("--walk-dur", s.dur);
+  return s;
+}
+
+let mochiStyle = pickWalkStyle(mochiContainer, null);
+mochiSpeed = BASE_SPEED * mochiStyle.speed;
+(function cycleMochiStyle() {
+  setTimeout(() => {
+    mochiStyle = pickWalkStyle(mochiContainer, mochiStyle);
+    mochiSpeed = BASE_SPEED * mochiStyle.speed;
+    cycleMochiStyle();
+  }, 4000 + Math.random() * 4000);
+})();
+
+// ---- Play time: everyone sometimes stops walking to play ----
+const playStyles = [
+  { anim: "playBounce", dur: ".6s" },
+  { anim: "playSpin",   dur: ".9s" },
+  { anim: "playRoll",   dur: ".7s" },
+  { anim: "playWiggle", dur: ".4s" },
+  { anim: "playPounce", dur: "1.1s" }
+];
+const mochiPlayQuotes = ["Wheee! ✨", "Let's play! 🐾", "Zoomies! 💨", "Catch me! ♡"];
+const rand = (a, b) => a + Math.random() * (b - a);
+const pickPlay = () => playStyles[Math.floor(Math.random() * playStyles.length)];
+let mochiPlayTimer = null;
+let mochiPlaySparkle = null;
+
+
+function stopMochiPlay() {
+  if (!isPlaying) return;
+  isPlaying = false;
+  clearTimeout(mochiPlayTimer);
+  clearInterval(mochiPlaySparkle);
+  mochiContainer.classList.remove("mochi-playing");
+  if (!isMochiPaused && !isEating) mochiContainer.classList.add("mochi-walking");
+}
+
+function startMochiPlay() {
+  if (isPlaying || isHopping || isEating || isSleeping || isMochiPaused || activeFood || targetX !== null) return;
+  const p = pickPlay();
+  isPlaying = true;
+  mochiContainer.style.setProperty("--play-anim", p.anim);
+  mochiContainer.style.setProperty("--play-dur", p.dur);
+  mochiContainer.classList.remove("mochi-walking");
+  mochiContainer.classList.add("mochi-playing");
+  showBubble(mochiPlayQuotes[Math.floor(Math.random() * mochiPlayQuotes.length)], 2200);
+  mochiPlaySparkle = setInterval(() => {
+    const r = mochiCharacter.getBoundingClientRect();
+    spawnSparkle(r.left + r.width / 2 + rand(-20, 20), r.top + rand(0, 10), ["♡", "✨", "🐾"][Math.floor(Math.random() * 3)]);
+  }, 500);
+  mochiPlayTimer = setTimeout(stopMochiPlay, rand(2800, 4800));
+  // Friends often join in
+  buddies.forEach((b) => { if (Math.random() < 0.6) startBuddyPlay(b); });
+}
+// ---- Overfed: too many treats in a short time → grow big and fall asleep ----
+const FULL_LIMIT = 4;
+
+function sleepMochi() {
+  isSleeping = true;
+  targetX = null;
+  stopMochiPlay();
+  mochiContainer.classList.remove("mochi-walking", "mochi-hopping");
+  mochiContainer.classList.add("mochi-stuffed", "mochi-sleeping");
+  showBubble("So full… zzz 💤", 3000);
+  const z = setInterval(() => {
+    const r = mochiCharacter.getBoundingClientRect();
+    spawnSparkle(r.left + r.width * 0.7, r.top - 25, "💤");
+  }, 1200);
+  setTimeout(() => {
+    clearInterval(z);
+    isSleeping = false;
+    mochiFullness = 0;
+    isMochiPaused = false;
+    mochiContainer.classList.remove("mochi-sleeping", "mochi-stuffed");
+    if (!isMochiPaused) mochiContainer.classList.add("mochi-walking");
+    showBubble("*yawn* Feeling better! ✨", 2400);
+  }, rand(10000, 14000));
+}
+
+(function scheduleMochiPlay() {
+  setTimeout(() => { startMochiPlay(); scheduleMochiPlay(); }, rand(8000, 16000));
+})();
+
+// ---- Buddies: Caliiyah & Miimo trail behind Mochi ----
+const buddyQuotes = {
+  "buddy-caliiyah": ["Hi friends! 🧸", "Hugs are the best! ♡", "Stay cozy in your hoodie! 🌸", "Best friends forever! 💕"],
+  "buddy-miimo": ["Hmph. …I guess I like you. 😾", "Don't stare. 🐾", "Best friends. Don't tell anyone. ♡", "Nap time soon. 💤"]
+};
+const buddyPlayQuotes = {
+  "buddy-caliiyah": ["Tee-hee, wheee! 🧸", "Play with me! ♡", "Spinny spin! 🌸"],
+  "buddy-miimo": ["…fine, I'll play. 😼", "Don't tell anyone. 🐾", "Pounce! 😾"]
+};
+
+const buddies = Array.from(document.querySelectorAll(".buddy")).map((el) => {
+  const b = {
+    el,
+    flipper: el.querySelector(".buddy-flipper"),
+    character: el.querySelector(".buddy-character"),
+    bubble: el.querySelector(".buddy-bubble"),
+    offset: Number(el.dataset.offset),
+    quotes: buddyQuotes[el.id],
+    x: 0,
+    dir: 1,
+    hopping: false,
+    playing: false,
+    eating: false,
+    sleeping: false,
+    fullness: 0,
+    food: null,
+    playTimer: null,
+    playSparkle: null,
+    timer: null,
+    style: null
+  };
+  b.style = pickWalkStyle(el, null);
+  (function cycleStyle() {
+    setTimeout(() => { b.style = pickWalkStyle(el, b.style); cycleStyle(); }, 3500 + Math.random() * 4500);
+  })();
+  b.x = clampBuddyX(mochiX - mochiDirection * b.offset);
+
+  b.say = (text, duration = 2600) => {
+    b.bubble.textContent = text;
+    b.bubble.classList.add("show");
+    clearTimeout(b.timer);
+    b.timer = setTimeout(() => b.bubble.classList.remove("show"), duration);
+  };
+
+  const pet = () => {
+    if (b.hopping || b.eating || b.sleeping) return;
+    stopBuddyPlay(b);
+    b.hopping = true;
+    el.classList.remove("buddy-walking");
+    el.classList.add("buddy-hopping");
+    b.say(b.quotes[Math.floor(Math.random() * b.quotes.length)]);
+    const rect = b.character.getBoundingClientRect();
+    ["♡", "✨", "🐾"].forEach((s, i) => setTimeout(() => {
+      spawnSparkle(rect.left + rect.width / 2 + (Math.random() * 30 - 15), rect.top + Math.random() * 10, s);
+    }, i * 120));
+    setTimeout(() => { el.classList.remove("buddy-hopping"); b.hopping = false; }, 600);
+  };
+  b.pet = pet;
+  (function scheduleBuddyPlay() {
+    setTimeout(() => { startBuddyPlay(b); scheduleBuddyPlay(); }, rand(9000, 18000));
+  })();
+  b.character.addEventListener("click", (e) => { e.stopPropagation(); pet(); });
+  el.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pet(); }
+  });
+  return b;
+});
+
+function clampBuddyX(x) {
+  return Math.max(10, Math.min(window.innerWidth - 86, x));
+}
+
+function stopBuddyPlay(b) {
+  if (!b.playing) return;
+  b.playing = false;
+  clearTimeout(b.playTimer);
+  clearInterval(b.playSparkle);
+  b.el.classList.remove("buddy-playing");
+}
+
+function startBuddyPlay(b) {
+  if (b.playing || b.hopping || b.eating || b.sleeping || b.food) return;
+  const p = pickPlay();
+  b.playing = true;
+  b.el.style.setProperty("--play-anim", p.anim);
+  b.el.style.setProperty("--play-dur", p.dur);
+  b.el.classList.remove("buddy-walking");
+  b.el.classList.add("buddy-playing");
+  const lines = buddyPlayQuotes[b.el.id];
+  b.say(lines[Math.floor(Math.random() * lines.length)], 2200);
+  b.playSparkle = setInterval(() => {
+    const r = b.character.getBoundingClientRect();
+    spawnSparkle(r.left + r.width / 2 + rand(-20, 20), r.top + rand(0, 10), ["♡", "✨", "🐾"][Math.floor(Math.random() * 3)]);
+  }, 500);
+  b.playTimer = setTimeout(() => stopBuddyPlay(b), rand(2800, 4800));
+}
+
+// Pick a spot for a treat that doesn't overlap the other treats
+function pickFoodX() {
+  const taken = [activeFood && activeFood.x, ...buddies.map((o) => o.food && o.food.x)].filter((v) => typeof v === "number");
+  const min = 30, max = Math.max(min, window.innerWidth - 80);
+  let x = rand(min, max);
+  for (let i = 0; i < 20 && taken.some((t) => Math.abs(t - x) < 80); i++) x = rand(min, max);
+  return x;
+}
+
+function feedBuddy(b) {
+  if (b.eating || b.sleeping) return;
+  stopBuddyPlay(b);
+  if (b.food) b.food.el.remove();
+  const treat = treats[Math.floor(Math.random() * treats.length)];
+  const foodEl = document.createElement("div");
+  foodEl.className = "food-item";
+  foodEl.textContent = treat.emoji;
+  const x = pickFoodX();
+  foodEl.style.left = x + "px";
+  document.body.appendChild(foodEl);
+  b.food = { el: foodEl, x, treat };
+  b.el.classList.add("buddy-walking");
+  b.say(`Ooh, a ${treat.name}! ${treat.emoji}`, 2000);
+}
+
+function eatBuddyFood(b) {
+  const { el: foodEl, treat } = b.food;
+  b.eating = true;
+  b.el.classList.remove("buddy-walking");
+  b.el.classList.add("buddy-eating");
+  b.say(treat.msg, 2400);
+  const rect = foodEl.getBoundingClientRect();
+  for (let i = 0; i < 5; i++) {
+    setTimeout(() => {
+      spawnSparkle(rect.left + 16 + rand(-12, 12), rect.top + rand(0, 10), treat.emoji);
+      spawnSparkle(rect.left + 16 + rand(-12, 12), rect.top + rand(0, 10), "✨");
+    }, i * 150);
+  }
+  setTimeout(() => {
+    foodEl.classList.add("eaten");
+    setTimeout(() => { foodEl.remove(); b.food = null; }, 350);
+  }, 900);
+  setTimeout(() => {
+    b.el.classList.remove("buddy-eating");
+    b.eating = false;
+    b.fullness++;
+    if (b.fullness >= FULL_LIMIT) sleepBuddy(b);
+    else b.pet();
+  }, 1300);
+}
+
+function sleepBuddy(b) {
+  b.sleeping = true;
+  stopBuddyPlay(b);
+  b.el.classList.remove("buddy-walking", "buddy-hopping");
+  b.el.classList.add("buddy-stuffed", "buddy-sleeping");
+  b.say("So full… zzz 💤", 3000);
+  const z = setInterval(() => {
+    const r = b.character.getBoundingClientRect();
+    spawnSparkle(r.left + r.width * 0.7, r.top - 25, "💤");
+  }, 1200);
+  setTimeout(() => {
+    clearInterval(z);
+    b.sleeping = false;
+    b.fullness = 0;
+    b.el.classList.remove("buddy-sleeping", "buddy-stuffed");
+    b.say("*yawn* Feeling better! ✨", 2400);
+  }, rand(10000, 14000));
+}
+
+// Appetite settles over time: one treat's worth every 20 seconds
+setInterval(() => {
+  if (mochiFullness > 0) mochiFullness--;
+  buddies.forEach((b) => { if (b.fullness > 0) b.fullness--; });
+}, 20000);
+
+function updateBuddies() {
+  buddies.forEach((b) => {
+    if (b.eating || b.playing || b.sleeping) {
+      // stay put
+    } else if (b.food) {
+      const dist = b.food.x - (b.x + 40);
+      if (Math.abs(dist) < 14) {
+        eatBuddyFood(b);
+      } else {
+        b.dir = dist > 0 ? 1 : -1;
+        b.x = clampBuddyX(b.x + b.dir * BASE_SPEED * b.style.speed * 2.1);
+      }
+    } else {
+      const desired = clampBuddyX(mochiX - mochiDirection * b.offset);
+      const dist = desired - b.x;
+      if (Math.abs(dist) > 2) {
+        b.dir = dist > 0 ? 1 : -1;
+        let step = BASE_SPEED * b.style.speed * 1.6;
+        if (Math.abs(dist) > 140) step = Math.max(step, mochiSpeed * 1.3); // catch up if lagging far behind
+        b.x += b.dir * Math.min(Math.abs(dist), step);
+        if (!b.hopping) b.el.classList.add("buddy-walking");
+      } else {
+        b.dir = mochiDirection;
+        b.el.classList.remove("buddy-walking");
+      }
+    }
+    b.el.style.transform = `translate3d(${b.x}px, 0, 0)`;
+    b.flipper.style.transform = `scaleX(${b.dir})`;
+  });
+}
+
 // Main Mochi Walk Loop
 function walkMochi(now) {
-  if (!isMochiPaused && !isHopping && !isEating) {
+  updateBuddies();
+  if (!isMochiPaused && !isHopping && !isEating && !isPlaying && !isSleeping) {
     const maxX = window.innerWidth - 86;
     const minX = 10;
 
