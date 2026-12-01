@@ -557,14 +557,14 @@
 <body>
 <canvas id="bg-canvas"></canvas>
 
-<header>
+<header class="header--compact">
   <svg class="paws left" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="42" rx="15" ry="13"/><ellipse cx="13" cy="26" rx="6" ry="8"/><ellipse cx="25" cy="14" rx="6" ry="8"/><ellipse cx="39" cy="14" rx="6" ry="8"/><ellipse cx="51" cy="26" rx="6" ry="8"/></svg>
   <svg class="paws right" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="42" rx="15" ry="13"/><ellipse cx="13" cy="26" rx="6" ry="8"/><ellipse cx="25" cy="14" rx="6" ry="8"/><ellipse cx="39" cy="14" rx="6" ry="8"/><ellipse cx="51" cy="26" rx="6" ry="8"/></svg>
   <h1 id="title">Mochi's Gallery</h1>
   <p class="tagline">Relax &middot; Laugh &middot; Enjoy</p>
   <div class="header-badges">
     <div id="count"></div>
-    <a href="https://www.facebook.com/capybara.mochi" target="_blank" rel="noopener noreferrer" class="fb-follow-btn" aria-label="Follow Mochi on Facebook">
+    <a href="https://www.facebook.com/share/1dcH1XAfGw/" target="_blank" rel="noopener noreferrer" class="fb-follow-btn" aria-label="Follow Mochi on Facebook">
       <svg class="fb-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
       <span>Follow on Facebook</span>
     </a>
@@ -784,19 +784,7 @@ document.title = CONFIG.title;
 $("title").textContent = CONFIG.title;
 loadPhotos();
 
-// ---- 1. Sticky Compact Header (stays visible, shrinks when scrolled) ----
-const headerEl = document.querySelector("header");
-
-function updateHeader() {
-  if (window.scrollY > 25) {
-    headerEl.classList.add("header--compact");
-  } else {
-    headerEl.classList.remove("header--compact");
-  }
-}
-
-window.addEventListener("scroll", updateHeader, { passive: true });
-updateHeader();
+// ---- 1. Sticky Compact Header (always compact, stays visible) ----
 
 // ---- 2. Day/Night & Weather Simulation Engine ----
 const canvas = $("bg-canvas");
